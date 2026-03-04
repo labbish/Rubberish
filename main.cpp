@@ -14,7 +14,7 @@ struct Node : GCObject {
 
     void mark_children() override {
         for (const auto child: children)
-            gc_mark(child);
+            GC::mark(child);
     }
 
     ~Node() override {

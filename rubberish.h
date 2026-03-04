@@ -7,24 +7,22 @@ class GCObject {
 public:
     friend class GC;
 
-    friend void gc_mark(GCObject *obj);
-
     virtual ~GCObject() noexcept = default;
 
     virtual void mark_children() = 0;
 };
-
-inline void gc_mark(GCObject *obj) {
-    if (!obj || obj->marked) return;
-    obj->marked = true;
-    obj->mark_children();
-}
 
 class GC {
     GCObject *head = nullptr;
     GCObject *root = nullptr;
 
 public:
+    static void mark(GCObject *obj) {
+        if (!obj || obj->marked) return;
+        obj->marked = true;
+        obj->mark_children();
+    }
+
     void set_root(GCObject *root_) {
         root = root_;
     }
@@ -39,7 +37,7 @@ public:
     }
 
     void collect() {
-        gc_mark(root);
+        mark(root);
         GCObject **curr = &head;
         while (*curr) {
             if (!(*curr)->marked) {
